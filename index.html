@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>КіноКвиток — прототип</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Шапка -->
+<header>
+  <b onclick="go('home')">КіноКвиток</b>
+  <a onclick="go('home')">Афіша</a>
+  <a onclick="go('cabinet')">Кабінет</a>
+  <a onclick="go('controller')">Контролер</a>
+  <span class="spacer"></span>
+  <span id="userName"></span>
+  <a id="authLink" onclick="onAuthLinkClick()">Увійти</a>
+</header>
+
+<main>
+
+  <!-- Екран 1: Афіша і пошук -->
+  <section class="screen" id="home">
+    <h2>Афіша</h2>
+    <div class="card row filters">
+      <div><label>Пошук за назвою</label><input id="fq" placeholder="Назва фільму" oninput="renderFilms()"></div>
+      <div><label>Жанр</label>
+        <select id="fg" onchange="renderFilms()">
+          <option value="">Усі</option>
+          <option>Фантастика</option>
+          <option>Комедія</option>
+          <option>Драма</option>
+          <option>Мультфільм</option>
+        </select>
+      </div>
+      <div><label>Формат</label>
+        <select id="ff" onchange="renderFilms()">
+          <option value="">Усі</option>
+          <option>2D</option>
+          <option>3D</option>
+          <option>IMAX</option>
+        </select>
+      </div>
+      <div><label>Дата</label>
+        <select id="fd" onchange="renderFilms()">
+          <option value="">Будь-яка</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid" id="films"></div>
+  </section>
+
+  <!-- Екран 2: Картка фільму і сеанси -->
+  <section class="screen" id="film">
+    <div class="crumb">Афіша › <span id="filmCrumb"></span></div>
+    <div class="two">
+      <div class="card" id="filmInfo"></div>
+      <div class="card">
+        <h3>Сеанси</h3>
+        <div id="sessions"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Екран 3: Вибір місць -->
+  <section class="screen" id="seats">
+    <div class="crumb" id="seatsCrumb"></div>
+    <h2>Вибір місць</h2>
+    <div class="cinema-screen">ЕКРАН</div>
+    <div class="hall" id="hall"></div>
+    <p class="legend">
+      <span><em class="free"></em>вільне</span>
+      <span><em class="chosen"></em>вибране</span>
+      <span><em class="busy"></em>зайняте</span>
+    </p>
+    <div class="card">
+      <div id="cart">Місця не обрано</div>
+      <p><b>Разом: <span id="sum">0</span> грн</b></p>
+      <button id="toCheckout" onclick="startCheckout()" disabled>До оформлення замовлення</button>
+    </div>
+  </section>
+
+  <!-- Екран 4: Оформлення замовлення -->
+  <section class="screen" id="checkout">
+    <h2>Оформлення замовлення</h2>
+    <p>Місця заблоковано: <span class="timer" id="timer">10:00</span></p>
+    <div class="two">
+      <div class="card" id="summary"></div>
+      <div class="card">
+        <label>Ім'я</label><input id="cn" placeholder="Ім'я та прізвище">
+        <label>Телефон</label><input id="cp" placeholder="+380XXXXXXXXX">
+        <label>E-mail</label><input id="ce" placeholder="name@mail.com">
+        <label>Промокод (необов'язково)</label>
+        <div class="row">
+          <input id="promo" placeholder="CINEMA10">
+          <button class="sec" onclick="applyPromo()">Застосувати</button>
+        </div>
+        <div class="err" id="promoMsg"></div>
+        <label>Спосіб оплати</label>
+        <select id="payMethod">
+          <option>Банківська картка</option>
+          <option>Apple Pay / Google Pay</option>
+        </select>
+        <div class="err" id="checkoutErr"></div>
+        <button onclick="createOrder()">Перейти до оплати</button>
+        <button class="sec" onclick="cancelOrder()">Скасувати</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Екран 5: Оплата -->
+  <section class="screen" id="pay">
+    <h2>Оплата</h2>
+    <div class="two">
+      <div class="card" id="bill"></div>
+      <div class="card">
+        <label>Номер картки</label><input value="4111 1111 1111 1111" maxlength="19">
+        <div class="row">
+          <div><label>Термін</label><input value="12/28"></div>
+          <div><label>CVV</label><input value="123" type="password"></div>
+        </div>
+        <div class="err" id="payErr"></div>
+        <button onclick="doPay(true)">Оплатити</button>
+        <button class="sec" onclick="doPay(false)">Імітувати відмову банку</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Екран 6: Електронний квиток -->
+  <section class="screen" id="ticket">
+    <h2>Оплата успішна</h2>
+    <p>Електронний квиток і чек надіслано на <span id="ticketMail"></span>.</p>
+    <div class="ticket" id="ticketBox"></div>
+    <p>
+      <button onclick="go('home')">На афішу</button>
+      <button class="sec" onclick="go('cabinet')">Мої замовлення</button>
+    </p>
+  </section>
+
+  <!-- Екран 7: Вхід / реєстрація -->
+  <section class="screen" id="login">
+    <h2 id="loginTitle">Вхід</h2>
+    <div class="card small">
+      <div id="nameBlock" class="hidden"><label>Ім'я</label><input id="regName"></div>
+      <label>E-mail</label><input id="loginEmail" placeholder="name@mail.com">
+      <label>Пароль</label><input id="loginPass" type="password" placeholder="мін. 6 символів">
+      <div id="confirmBlock" class="hidden"><label>Підтвердіть пароль</label><input id="loginPass2" type="password"></div>
+      <div class="err" id="loginErr"></div>
+      <button id="loginBtn" onclick="doAuth()">Увійти</button>
+      <button class="sec" id="loginToggle" onclick="toggleRegister()">Реєстрація</button>
+      <p class="hint">Тестовий акаунт: test@mail.com / 123456</p>
+    </div>
+  </section>
+
+  <!-- Екран 8: Особистий кабінет -->
+  <section class="screen" id="cabinet">
+    <h2>Особистий кабінет</h2>
+    <p id="cabUser"></p>
+    <div id="cabTable"></div>
+  </section>
+
+  <!-- Екран 9: Контролер -->
+  <section class="screen" id="controller">
+    <h2>Контролер: перевірка квитка</h2>
+    <div class="card small">
+      <label>Код квитка (з QR)</label>
+      <input id="scanInput" placeholder="Напр. TCK-0900">
+      <button onclick="scanTicket()">Сканувати</button>
+      <div id="scanResult"></div>
+      <p class="hint">Після покупки використайте код з квитка.</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- Вікно з QR-кодом квитка -->
+<div class="modal hidden" id="qrModal" onclick="closeQr()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3>Електронний квиток</h3>
+    <div id="qrBody"></div>
+    <button onclick="closeQr()">Закрити</button>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/booking.js"></script>
+<script src="js/account.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
